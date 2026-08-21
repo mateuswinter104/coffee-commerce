@@ -33,7 +33,7 @@ export function CtaBand() {
             <Link href="/registrar" className={buttonInk}>
               Criar minha conta
             </Link>
-            <Link href="/#catalogo" className={buttonGhost}>
+            <Link href="/catalogo" className={buttonGhost}>
               Só olhar o catálogo
             </Link>
           </div>

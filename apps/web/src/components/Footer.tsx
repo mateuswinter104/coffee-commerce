@@ -5,11 +5,11 @@ const columns = [
   {
     title: "Catálogo",
     links: [
-      { href: "/#catalogo", label: "Todos os cafés" },
-      { href: "/?category=especial#catalogo", label: "Especiais" },
-      { href: "/?category=espresso#catalogo", label: "Espresso" },
-      { href: "/?category=filtrado#catalogo", label: "Filtrados" },
-      { href: "/?category=acessorios#catalogo", label: "Acessórios" },
+      { href: "/catalogo", label: "Todos os cafés" },
+      { href: "/catalogo?category=especial", label: "Especiais" },
+      { href: "/catalogo?category=espresso", label: "Espresso" },
+      { href: "/catalogo?category=filtrado", label: "Filtrados" },
+      { href: "/catalogo?category=acessorios", label: "Acessórios" },
     ],
   },
   {

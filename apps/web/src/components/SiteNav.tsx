@@ -91,7 +91,7 @@ export function SiteNav({ categories, user }: SiteNavProps) {
               className="glass-dense absolute left-1/2 top-full z-30 mt-3 w-64 -translate-x-1/2 overflow-hidden rounded-2xl p-1.5 shadow-float"
             >
               <Link
-                href="/#catalogo"
+                href="/catalogo"
                 role="menuitem"
                 onClick={closeAll}
                 className={menuItem}
@@ -102,7 +102,7 @@ export function SiteNav({ categories, user }: SiteNavProps) {
               {categories.map((category) => (
                 <Link
                   key={category.slug}
-                  href={`/?category=${category.slug}#catalogo`}
+                  href={`/catalogo?category=${category.slug}`}
                   role="menuitem"
                   onClick={closeAll}
                   className={menuItem}
@@ -171,13 +171,13 @@ export function SiteNav({ categories, user }: SiteNavProps) {
                 </div>
 
                 <div className="mt-5 space-y-1">
-                  <Link href="/#catalogo" onClick={closeAll} className={drawerItem}>
+                  <Link href="/catalogo" onClick={closeAll} className={drawerItem}>
                     Catálogo
                   </Link>
                   {categories.map((category) => (
                     <Link
                       key={category.slug}
-                      href={`/?category=${category.slug}#catalogo`}
+                      href={`/catalogo?category=${category.slug}`}
                       onClick={closeAll}
                       className={`${drawerItem} pl-6 text-sm text-muted`}
                     >

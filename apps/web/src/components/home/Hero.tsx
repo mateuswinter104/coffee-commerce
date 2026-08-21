@@ -36,7 +36,7 @@ export function Hero({ spotlight, originCount }: HeroProps) {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/#catalogo" className={buttonInk}>
+          <Link href="/catalogo" className={buttonInk}>
             Ver a seleção
           </Link>
           <Link href="/#ritual" className={buttonGhost}>

@@ -133,7 +133,7 @@ body {
   font-family: var(--font-serif), serif;
 }
 
-/* Rolagem suave para os âncoras da navbar (#catalogo, #ritual, ...),
+/* Rolagem suave para os âncoras da navbar (#ritual, #origens, #faq),
    com deslocamento porque a navbar flutua por cima. */
 html {
   scroll-behavior: smooth;

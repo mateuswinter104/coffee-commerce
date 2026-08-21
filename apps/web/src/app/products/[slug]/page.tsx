@@ -2,8 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LuArrowLeft } from "react-icons/lu";
-import { formatPrice, getProduct, roastGradient, roastLabel } from "@/lib/api";
+import { ProductCard } from "@/components/ProductCard";
+import {
+  formatPrice,
+  getProduct,
+  getProducts,
+  roastDot,
+  roastGradient,
+  roastLabel,
+} from "@/lib/api";
 import type { Product } from "@/lib/types";
+import { SHOP_PATH } from "@/lib/shop";
 import { buttonGhost, container, eyebrow, heading } from "@/lib/ui";
 
 type ProductPageProps = {
@@ -22,6 +31,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
+/** Outros lotes da mesma prateleira, para a pessoa não sair sem alternativa. */
+async function relatedTo(product: Product): Promise<Product[]> {
+  const slug = product.category?.slug;
+
+  if (!slug) return [];
+
+  const page = await getProducts({ category: [slug] }).catch(() => null);
+
+  return (page?.data ?? []).filter((item) => item.id !== product.id).slice(0, 3);
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   // O catch cobre tanto slug inexistente quanto API fora do ar: nos dois
@@ -30,21 +50,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (!product) notFound();
 
+  const related = await relatedTo(product);
   const soldOut = product.stock === 0;
+  const scarce = !soldOut && product.stock <= 15;
   const notes = product.tasting_notes?.split(",").map((note) => note.trim()) ?? [];
 
   return (
     <div className={`${container} py-12 sm:py-16`}>
       <Link
-        href="/#catalogo"
+        href={SHOP_PATH}
         className="inline-flex items-center gap-2 text-sm text-subtle transition hover:text-accent"
       >
         <LuArrowLeft className="size-4" aria-hidden="true" />
         Voltar ao catálogo
       </Link>
 
-      <article className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:gap-16">
-        <ProductPanel product={product} notes={notes} />
+      <article className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_0.9fr] lg:gap-16">
+        {/* Gruda no topo enquanto a coluna da direita rola: a ficha técnica é
+            longa, e ler "torra clara" com o café à vista ajuda. */}
+        <div className="lg:sticky lg:top-28">
+          <ProductPanel product={product} notes={notes} />
+        </div>
 
         <div className="lg:pt-6">
           <p className={eyebrow}>
@@ -56,8 +82,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.name}
           </h1>
 
+          <div className="mt-5 flex flex-wrap gap-2">
+            {product.featured ? <Chip tone="accent">Seleção da casa</Chip> : null}
+            {product.process ? <Chip capitalize>{product.process}</Chip> : null}
+            <Chip>{roastLabel[product.roast]}</Chip>
+            {scarce ? <Chip tone="accent">Últimas {product.stock}</Chip> : null}
+            {soldOut ? <Chip tone="notice">Esgotado</Chip> : null}
+          </div>
+
           {product.description ? (
-            <p className="mt-5 max-w-md text-base leading-7 text-muted">
+            <p className="mt-6 max-w-md text-base leading-7 text-muted">
               {product.description}
             </p>
           ) : null}
@@ -74,9 +108,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
               <span
                 className={`rounded-full px-3 py-1.5 text-xs ${
-                  soldOut
-                    ? "bg-notice text-notice-foreground"
-                    : "bg-accent-soft text-accent"
+                  soldOut ? "bg-notice text-notice-foreground" : "bg-accent-soft text-accent"
                 }`}
               >
                 {soldOut ? "Esgotado" : `${product.stock} em estoque`}
@@ -99,13 +131,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <dl className="mt-8 divide-y divide-border border-y border-border">
             {product.origin ? <Spec label="Origem" value={product.origin} /> : null}
-            <Spec label="Torra" value={roastLabel[product.roast]} />
+            <Spec label="Torra" value={roastLabel[product.roast]}>
+              <RoastMeter roast={product.roast} />
+            </Spec>
             {product.process ? (
               <Spec label="Processo" value={product.process} capitalize />
             ) : null}
             {product.tasting_notes ? (
               <Spec label="Notas de prova" value={product.tasting_notes} />
             ) : null}
+            <Spec label="Categoria" value={product.category?.name ?? "Café"} />
           </dl>
 
           <Link href="/#origens" className={`${buttonGhost} mt-8`}>
@@ -113,6 +148,31 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </Link>
         </div>
       </article>
+
+      {related.length > 0 ? (
+        <section className="mt-24 sm:mt-32">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className={eyebrow}>Da mesma prateleira</p>
+              <h2 className={`${heading} mt-3 text-2xl sm:text-3xl`}>
+                Outros lotes em {product.category?.name?.toLowerCase()}
+              </h2>
+            </div>
+            <Link
+              href={`${SHOP_PATH}?category=${product.category?.slug}`}
+              className="hidden shrink-0 text-sm text-muted transition hover:text-accent sm:block"
+            >
+              Ver a categoria →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid auto-rows-[17rem] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -140,7 +200,6 @@ function ProductPanel({ product, notes }: { product: Product; notes: string[] })
             "radial-gradient(80% 80% at 78% 88%, rgba(20,9,4,.55), transparent 64%)",
         }}
       />
-
       {/* Mesmo véu do card: garante contraste das notas sobre o degradê claro. */}
       <div
         aria-hidden
@@ -154,9 +213,7 @@ function ProductPanel({ product, notes }: { product: Product; notes: string[] })
 
       {notes.length > 0 ? (
         <div className="absolute inset-x-5 bottom-5">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/60">
-            Notas
-          </p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-white/60">Notas</p>
           <p className="mt-2 font-serif text-2xl leading-tight tracking-[-0.02em] text-white [text-shadow:0_2px_16px_rgba(0,0,0,.4)] sm:text-3xl">
             {notes.join(" · ")}
           </p>
@@ -166,21 +223,71 @@ function ProductPanel({ product, notes }: { product: Product; notes: string[] })
   );
 }
 
+function Chip({
+  children,
+  tone = "muted",
+  capitalize = false,
+}: {
+  children: React.ReactNode;
+  tone?: "muted" | "accent" | "notice";
+  capitalize?: boolean;
+}) {
+  const tones = {
+    muted: "glass text-muted",
+    accent: "bg-accent-soft text-accent",
+    notice: "bg-notice text-notice-foreground",
+  };
+
+  return (
+    <span
+      className={`rounded-full px-3 py-1.5 text-xs ${tones[tone]} ${
+        capitalize ? "capitalize" : ""
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
 function Spec({
   label,
   value,
   capitalize = false,
+  children,
 }: {
   label: string;
   value: string;
   capitalize?: boolean;
+  children?: React.ReactNode;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-6 py-4">
       <dt className="text-sm text-subtle">{label}</dt>
-      <dd className={`text-right text-foreground ${capitalize ? "capitalize" : ""}`}>
-        {value}
+      <dd className="flex items-center gap-3">
+        <span className={`text-right text-foreground ${capitalize ? "capitalize" : ""}`}>
+          {value}
+        </span>
+        {children}
       </dd>
     </div>
+  );
+}
+
+const ROAST_SCALE = ["light", "medium", "dark"] as const;
+
+/** A mesma escalinha do card, para a torra virar imagem e não só palavra. */
+function RoastMeter({ roast }: { roast: Product["roast"] }) {
+  return (
+    <span aria-hidden className="flex items-center gap-1">
+      {ROAST_SCALE.map((level) => (
+        <span
+          key={level}
+          className={`rounded-full ${
+            level === roast ? "size-2.5 ring-2 ring-border-strong" : "size-1.5 opacity-30"
+          }`}
+          style={{ background: roastDot[level] }}
+        />
+      ))}
+    </span>
   );
 }

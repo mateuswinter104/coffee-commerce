@@ -37,3 +37,18 @@ export type Paginated<T> = {
     total: number;
   };
 };
+
+/** Um valor disponível para filtrar, com quantos produtos ele tem. */
+export type Facet = {
+  value: string;
+  count: number;
+};
+
+/** Tudo que a barra de filtros precisa para se montar sozinha. */
+export type Facets = {
+  roasts: Facet[];
+  processes: Facet[];
+  origins: Facet[];
+  price: { min: number; max: number };
+  total: number;
+};

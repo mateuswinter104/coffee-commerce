@@ -1,4 +1,4 @@
-import { Catalog } from "@/components/home/Catalog";
+import { Collections } from "@/components/home/Collections";
 import { CtaBand } from "@/components/home/CtaBand";
 import { Faq } from "@/components/home/Faq";
 import { FeaturedShelf } from "@/components/home/FeaturedShelf";
@@ -8,41 +8,40 @@ import { Origins } from "@/components/home/Origins";
 import { Ritual } from "@/components/home/Ritual";
 import { getCategories, getProducts } from "@/lib/api";
 import type { Category, Product } from "@/lib/types";
+import { container } from "@/lib/ui";
 
-type HomeProps = {
-  searchParams: Promise<{ category?: string }>;
-};
-
-export default async function Home({ searchParams }: HomeProps) {
-  const { category } = await searchParams;
-
-  let all: Product[] = [];
-  let filtered: Product[] = [];
+export default async function Home() {
+  let products: Product[] = [];
   let categories: Category[] = [];
   let error: string | null = null;
 
   try {
-    // A lista completa alimenta as seções da landing (destaques, origens,
-    // faixa deslizante); só o catálogo lá embaixo respeita o filtro da URL.
-    const [everything, categoryList] = await Promise.all([
-      getProducts(),
-      getCategories(),
-    ]);
+    // A landing mostra recortes do catálogo — destaques, coleções, origens.
+    // Filtrar e paginar é assunto da /catalogo.
+    const [page, categoryList] = await Promise.all([getProducts(), getCategories()]);
 
-    all = everything.data;
+    products = page.data;
     categories = categoryList;
-    filtered = category ? (await getProducts(category)).data : all;
   } catch {
     error =
       "Não consegui falar com a API. Suba o Laravel em http://localhost:8000 e rode php artisan db:seed.";
   }
 
-  const featured = all.filter((product) => product.featured).slice(0, 3);
-  const origins = [...new Set(all.map((product) => product.origin).filter(Boolean))];
+  const featured = products.filter((product) => product.featured).slice(0, 3);
+  const origins = [...new Set(products.map((product) => product.origin).filter(Boolean))];
 
   return (
     <>
-      <Hero spotlight={featured[0] ?? all[0]} originCount={origins.length} />
+      <Hero spotlight={featured[0] ?? products[0]} originCount={origins.length} />
+
+      {error ? (
+        <div className={container}>
+          <div className="rounded-3xl border border-notice-foreground/25 bg-notice p-6 text-notice-foreground">
+            <p className="font-serif text-lg">A API não respondeu.</p>
+            <p className="mt-2 text-sm leading-6 opacity-90">{error}</p>
+          </div>
+        </div>
+      ) : null}
 
       <OriginMarquee
         items={
@@ -53,16 +52,9 @@ export default async function Home({ searchParams }: HomeProps) {
       />
 
       <FeaturedShelf products={featured} />
+      <Collections categories={categories} products={products} />
       <Ritual />
-      <Origins products={all} />
-
-      <Catalog
-        products={filtered}
-        categories={categories}
-        active={category}
-        error={error}
-      />
-
+      <Origins products={products} />
       <Faq />
       <CtaBand />
     </>

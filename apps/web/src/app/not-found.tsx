@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/#catalogo" className={buttonInk}>
+          <Link href="/catalogo" className={buttonInk}>
             Ver o catálogo
           </Link>
           <Link href="/" className={buttonGhost}>

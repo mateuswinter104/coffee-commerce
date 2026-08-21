@@ -72,7 +72,7 @@ export default async function AccountPage() {
           </div>
         ) : null}
 
-        <Link href="/#catalogo" className={`${buttonGhost} mt-10`}>
+        <Link href="/catalogo" className={`${buttonGhost} mt-10`}>
           Ir para o catálogo
         </Link>
       </div>

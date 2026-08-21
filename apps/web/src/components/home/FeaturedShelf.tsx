@@ -14,7 +14,7 @@ export function FeaturedShelf({ products }: { products: Product[] }) {
         title="Os lotes que estamos servindo agora."
         description="Escolhidos pela mesa de prova desta semana. Quando acabam, saem da prateleira — não repomos o que não está no ponto."
         action={
-          <Link href="/#catalogo" className={buttonSmall}>
+          <Link href="/catalogo" className={buttonSmall}>
             Ver o catálogo completo
           </Link>
         }
