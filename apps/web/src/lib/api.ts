@@ -117,3 +117,13 @@ export const roastLabel: Record<Product["roast"], string> = {
   medium: "Torra média",
   dark: "Torra escura",
 };
+
+/**
+ * Sem fotos no catálogo, o grão vira cor: cada torra tem o seu degradê,
+ * do âmbar claro ao expresso quase preto. É o que dá identidade ao card.
+ */
+export const roastGradient: Record<Product["roast"], string> = {
+  light: "linear-gradient(145deg, #f7e0b4 0%, #dda054 46%, #8d5c26 100%)",
+  medium: "linear-gradient(145deg, #e3ae67 0%, #a8622a 48%, #4a2a13 100%)",
+  dark: "linear-gradient(145deg, #b4763a 0%, #5e3418 46%, #1d0f09 100%)",
+};

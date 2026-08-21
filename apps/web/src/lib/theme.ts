@@ -2,8 +2,12 @@ export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "theme";
 
-/** Tema renderizado no servidor, antes do script inline corrigir o DOM. */
-export const DEFAULT_THEME: Theme = "light";
+/**
+ * Tema renderizado no servidor, antes do script inline corrigir o DOM.
+ * Escuro porque é para ele que o visual foi desenhado — é o que aparece
+ * quando o JavaScript não roda.
+ */
+export const DEFAULT_THEME: Theme = "dark";
 
 export function isTheme(value: unknown): value is Theme {
   return value === "light" || value === "dark";

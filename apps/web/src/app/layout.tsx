@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Ambient } from "@/components/Ambient";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
@@ -16,8 +18,12 @@ const sans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "Café Commerce",
-  description: "E-commerce de cafés especiais — catálogo ligado à API Laravel.",
+  title: {
+    default: "Café Commerce — microlotes torrados sob demanda",
+    template: "%s · Café Commerce",
+  },
+  description:
+    "Microlotes brasileiros torrados sob demanda. Catálogo servido por uma API Laravel, vitrine em Next.js.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,8 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider>
+          <Ambient />
           <Header />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">{children}</main>
+          {/* Sem largura máxima aqui: as seções da landing sangram até a borda
+              e cada página aplica o seu próprio container. */}
+          <main className="flex-1">{children}</main>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>

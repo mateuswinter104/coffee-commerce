@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { input } from "@/lib/ui";
 
 type AuthFieldProps = {
   label: string;
@@ -41,16 +42,16 @@ export function AuthField({
         autoComplete={autoComplete}
         aria-invalid={hasError}
         aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-foreground outline-none transition placeholder:text-subtle focus:ring-2 focus:ring-accent/40 ${
-          hasError ? "border-notice-foreground/60" : "border-border"
+        className={`${input} mt-2 ${
+          hasError ? "border-notice-foreground/60 focus:border-notice-foreground" : ""
         }`}
       />
       {hasError ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-notice-foreground">
+        <p id={`${id}-error`} className="mt-2 text-sm text-notice-foreground">
           {errors?.[0]}
         </p>
       ) : hint ? (
-        <p className="mt-1.5 text-xs text-subtle">{hint}</p>
+        <p className="mt-2 text-xs text-subtle">{hint}</p>
       ) : null}
     </div>
   );

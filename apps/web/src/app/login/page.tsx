@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { AuthShell } from "@/components/AuthShell";
 import { LoginForm } from "@/components/LoginForm";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Entrar · Café Commerce",
+  title: "Entrar",
 };
 
 export default async function LoginPage() {
@@ -14,12 +15,12 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="font-serif text-3xl text-accent">Entrar</h1>
-      <p className="mt-2 mb-8 text-muted">
-        Acesse sua conta para acompanhar seus cafés.
-      </p>
+    <AuthShell
+      label="Bem-vindo de volta"
+      title="Entrar na conta"
+      subtitle="Acesse para acompanhar seus lotes e ver o que entrou na prateleira."
+    >
       <LoginForm />
-    </div>
+    </AuthShell>
   );
 }
