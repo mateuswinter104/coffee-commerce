@@ -43,8 +43,11 @@ export function RegisterForm() {
     }
 
     // O Laravel já devolveu um token no cadastro, então a pessoa entra direto.
-    router.refresh();
+    // Ordem importa: refresh() limpa o cache de rota ATUAL, então precisa vir
+    // depois do push — senão o destino continua vindo do prefetch feito antes
+    // do login e o Header aparece como visitante.
     router.push("/");
+    router.refresh();
   }
 
   return (

@@ -58,9 +58,10 @@ function LoggedInMenu({ user }: { user: User }) {
 
     setOpen(false);
     // refresh() manda os Server Components renderizarem de novo já sem o cookie,
-    // por isso o header volta sozinho para o estado de visitante.
-    router.refresh();
+    // por isso o header volta sozinho para o estado de visitante. Precisa vir
+    // depois do push: refresh() só limpa o cache da rota atual.
     router.push("/");
+    router.refresh();
     setLeaving(false);
   }
 

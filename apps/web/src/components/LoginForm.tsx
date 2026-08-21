@@ -36,10 +36,11 @@ export function LoginForm() {
       return;
     }
 
-    // refresh() reexecuta os Server Components (o Header passa a ver o cookie);
-    // push() leva para o catálogo já logado.
-    router.refresh();
+    // Ordem importa: refresh() limpa o cache de rota ATUAL, então precisa vir
+    // depois do push — senão o destino continua vindo do prefetch feito antes
+    // do login e o Header aparece como visitante.
     router.push("/");
+    router.refresh();
   }
 
   return (
