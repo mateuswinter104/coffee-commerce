@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class ProductApiTest extends TestCase
@@ -44,8 +46,12 @@ class ProductApiTest extends TestCase
             ->assertJsonPath('data.price', $product->price_cents / 100);
     }
 
-    public function test_creates_a_product(): void
+    public function test_admin_creates_a_product(): void
     {
+        // actingAs do Sanctum finge um token válido: testa a rota protegida
+        // sem precisar bater no /auth/login antes.
+        Sanctum::actingAs(User::factory()->admin()->create());
+
         $category = Category::factory()->create();
 
         $payload = [
@@ -71,8 +77,44 @@ class ProductApiTest extends TestCase
 
     public function test_rejects_invalid_product_payload(): void
     {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
         $this->postJson('/api/products', [
             'name' => 'Sem o resto',
         ])->assertUnprocessable();
+    }
+
+    public function test_guest_cannot_create_a_product(): void
+    {
+        // Sem token: 401 "quem é você?"
+        $this->postJson('/api/products', [])->assertUnauthorized();
+    }
+
+    public function test_customer_cannot_create_a_product(): void
+    {
+        // Com token, mas sem permissão: 403 "sei quem você é, mas você não pode".
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/products', [])->assertForbidden();
+    }
+
+    public function test_customer_cannot_delete_a_product(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $product = Product::factory()->create();
+
+        $this->deleteJson("/api/products/{$product->slug}")->assertForbidden();
+
+        $this->assertDatabaseHas('products', ['id' => $product->id]);
+    }
+
+    public function test_admin_deletes_a_product(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $product = Product::factory()->create();
+
+        $this->deleteJson("/api/products/{$product->slug}")->assertNoContent();
+
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }
 }

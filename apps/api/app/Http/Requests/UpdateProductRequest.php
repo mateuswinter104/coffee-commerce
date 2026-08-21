@@ -10,7 +10,8 @@ class UpdateProductRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        // Mesma regra do StoreProductRequest: só admin edita produto.
+        return $this->user()?->can('manage-products') ?? false;
     }
 
     /**

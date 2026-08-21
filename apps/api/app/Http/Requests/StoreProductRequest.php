@@ -10,9 +10,9 @@ class StoreProductRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Sem autenticação ainda: qualquer um pode criar.
-        // Depois isso vira "somente admin".
-        return true;
+        // Só admin cria produto. O ?? false cobre o caso de visitante
+        // (user() é null), devolvendo 403 em vez de estourar erro.
+        return $this->user()?->can('manage-products') ?? false;
     }
 
     /**
