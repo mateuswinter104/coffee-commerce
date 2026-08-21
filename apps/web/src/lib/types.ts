@@ -1,0 +1,32 @@
+export type Category = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+};
+
+export type Product = {
+  id: number;
+  name: string;
+  slug: string;
+  origin: string | null;
+  roast: "light" | "medium" | "dark";
+  process: string | null;
+  tasting_notes: string | null;
+  price_cents: number;
+  price: number;
+  stock: number;
+  featured: boolean;
+  description: string | null;
+  category: Category | null;
+};
+
+export type Paginated<T> = {
+  data: T[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+};
