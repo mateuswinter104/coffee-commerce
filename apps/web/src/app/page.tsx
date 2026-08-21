@@ -27,20 +27,20 @@ export default async function Home({ searchParams }: HomeProps) {
   return (
     <div>
       <section className="mb-10 max-w-2xl">
-        <p className="text-sm uppercase tracking-[0.2em] text-[#8a6f5c]">
+        <p className="text-sm uppercase tracking-[0.2em] text-subtle">
           Torra fresca · origem brasileira
         </p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight text-[#3a2718] sm:text-5xl">
+        <h1 className="mt-3 font-serif text-4xl leading-tight text-accent sm:text-5xl">
           Cafés especiais para o dia a dia.
         </h1>
-        <p className="mt-4 text-lg text-[#6b5344]">
+        <p className="mt-4 text-lg text-muted">
           O catálogo vem da API Laravel. Filtre por categoria e abra um produto
           para ver o JSON virar página.
         </p>
       </section>
 
       {error ? (
-        <div className="rounded-2xl border border-[#e8c9a8] bg-[#fff4e8] p-6 text-[#6b3b16]">
+        <div className="rounded-2xl border border-notice-foreground/25 bg-notice p-6 text-notice-foreground">
           {error}
         </div>
       ) : (
@@ -85,8 +85,8 @@ function FilterChip({
       href={href}
       className={`rounded-full px-4 py-2 text-sm transition ${
         active
-          ? "bg-[#3a2718] text-[#f6ead7]"
-          : "bg-white text-[#6b5344] ring-1 ring-[#e4d8c8] hover:bg-[#fbf7f0]"
+          ? "bg-accent text-accent-foreground"
+          : "bg-surface text-muted ring-1 ring-border hover:bg-surface-muted"
       }`}
     >
       {children}
