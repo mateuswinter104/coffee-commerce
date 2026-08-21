@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
@@ -9,5 +10,35 @@ Route::get('/health', fn () => [
     'app' => config('app.name'),
 ]);
 
+/*
+ * Autenticação.
+ *
+ * register/login são públicas (é onde a pessoa consegue o token).
+ * me/logout exigem o token, por isso ficam atrás de auth:sanctum.
+ */
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+
+    // throttle:6,1 = no máximo 6 tentativas por minuto, por IP.
+    // Freia ataque de força bruta em cima de senhas.
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+    });
+});
+
+/*
+ * Catálogo.
+ *
+ * Ler é público (a loja precisa aparecer para visitantes).
+ * Escrever exige estar logado (auth:sanctum -> 401) E ser admin (can -> 403).
+ */
 Route::get('/categories', [CategoryController::class, 'index']);
-Route::apiResource('products', ProductController::class);
+
+Route::apiResource('products', ProductController::class)->only(['index', 'show']);
+
+Route::apiResource('products', ProductController::class)
+    ->except(['index', 'show'])
+    ->middleware(['auth:sanctum', 'can:manage-products']);
