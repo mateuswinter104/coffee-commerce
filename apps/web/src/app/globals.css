@@ -45,7 +45,6 @@
   --orb-mid: #b0702e;
   --orb-gold: #e9ba7c;
   --orb-light: #fff6e4;
-  --orb-cool: #96718c;
   --orb-halo: 0.75;
   --grain: 0.05;
 
@@ -84,11 +83,10 @@
   --glow-deep: rgba(112, 46, 22, 0.55);
   --glow-cool: rgba(78, 52, 94, 0.42);
 
-  --orb-deep: #170d07;
+  --orb-deep: #1e1108;
   --orb-mid: #8a4a1e;
   --orb-gold: #d99a4e;
   --orb-light: #f7e6c2;
-  --orb-cool: #3b2440;
   --orb-halo: 1;
   --grain: 0.055;
 
@@ -219,14 +217,13 @@ html {
     background: conic-gradient(
       from 200deg at 50% 50%,
       var(--orb-deep) 0deg,
-      var(--orb-mid) 40deg,
-      var(--orb-light) 84deg,
-      var(--orb-gold) 126deg,
-      var(--orb-cool) 170deg,
-      var(--orb-deep) 202deg,
-      var(--orb-mid) 246deg,
-      var(--orb-light) 292deg,
-      var(--orb-gold) 328deg,
+      var(--orb-mid) 42deg,
+      var(--orb-light) 88deg,
+      var(--orb-gold) 132deg,
+      var(--orb-deep) 192deg,
+      var(--orb-mid) 240deg,
+      var(--orb-light) 294deg,
+      var(--orb-gold) 330deg,
       var(--orb-deep) 360deg
     );
     filter: blur(18px) saturate(1.15);
