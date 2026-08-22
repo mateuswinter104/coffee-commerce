@@ -7,8 +7,15 @@ describe("Página 404", () => {
     renderWithProviders(<NotFound />);
 
     expect(
-      screen.getByRole("heading", { name: "Produto não encontrado" }),
+      screen.getByRole("heading", { name: "Essa xícara está vazia." }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ir para o catálogo" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Ver o catálogo" })).toHaveAttribute(
+      "href",
+      "/catalogo",
+    );
+    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute(
+      "href",
+      "/",
+    );
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "@/components/ThemeProvider";
+import { iconButton } from "@/lib/ui";
 
 export function ThemeToggle() {
   const { toggleTheme } = useTheme();
@@ -13,7 +14,7 @@ export function ThemeToggle() {
       // então o HTML do servidor bate com o do cliente em qualquer tema.
       aria-label="Alternar entre tema claro e escuro"
       title="Alternar tema"
-      className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:bg-surface-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={iconButton}
     >
       <SunIcon className="size-4 dark:hidden" />
       <MoonIcon className="hidden size-4 dark:block" />

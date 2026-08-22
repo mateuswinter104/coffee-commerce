@@ -1,4 +1,4 @@
-import type { Category, Paginated, Product, User } from "@/lib/types";
+import type { Category, Facets, Paginated, Product, User } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
@@ -64,9 +64,50 @@ export async function getCategories(): Promise<Category[]> {
   return payload.data;
 }
 
-export async function getProducts(category?: string): Promise<Paginated<Product>> {
-  const query = category ? `?category=${encodeURIComponent(category)}` : "";
-  return request<Paginated<Product>>(`/products${query}`);
+export type SortKey = "featured" | "recent" | "price_asc" | "price_desc" | "name";
+
+export type ProductQuery = {
+  category?: string[];
+  roast?: string[];
+  process?: string[];
+  origin?: string[];
+  inStock?: boolean;
+  featured?: boolean;
+  sort?: SortKey;
+  page?: number;
+};
+
+const LIST_FILTERS = ["category", "roast", "process", "origin"] as const;
+
+function toSearchParams(query: ProductQuery): string {
+  const params = new URLSearchParams();
+
+  // O Laravel só lê vários valores no formato chave[]=a&chave[]=b. A URL do
+  // browser usa a chave repetida sem colchetes, que é mais legível; a
+  // conversão acontece só aqui, na borda.
+  for (const key of LIST_FILTERS) {
+    for (const value of query[key] ?? []) {
+      params.append(`${key}[]`, value);
+    }
+  }
+
+  if (query.inStock) params.set("in_stock", "1");
+  if (query.featured) params.set("featured", "1");
+  // "featured" é o padrão do servidor: não precisa viajar na URL.
+  if (query.sort && query.sort !== "featured") params.set("sort", query.sort);
+  if (query.page && query.page > 1) params.set("page", String(query.page));
+
+  const search = params.toString();
+  return search ? `?${search}` : "";
+}
+
+export function getProducts(query: ProductQuery = {}): Promise<Paginated<Product>> {
+  return request<Paginated<Product>>(`/products${toSearchParams(query)}`);
+}
+
+export async function getFacets(): Promise<Facets> {
+  const payload = await request<{ data: Facets }>("/products/facets");
+  return payload.data;
 }
 
 export async function getProduct(slug: string): Promise<Product> {
@@ -116,4 +157,21 @@ export const roastLabel: Record<Product["roast"], string> = {
   light: "Torra clara",
   medium: "Torra média",
   dark: "Torra escura",
+};
+
+/**
+ * Sem fotos no catálogo, o grão vira cor: cada torra tem o seu degradê,
+ * do âmbar claro ao expresso quase preto. É o que dá identidade ao card.
+ */
+/** Cor sólida de cada torra, para a escalinha de bolinhas nos cards. */
+export const roastDot: Record<Product["roast"], string> = {
+  light: "#e8bd7c",
+  medium: "#b5722f",
+  dark: "#6b3d1c",
+};
+
+export const roastGradient: Record<Product["roast"], string> = {
+  light: "linear-gradient(145deg, #f7e0b4 0%, #dda054 46%, #8d5c26 100%)",
+  medium: "linear-gradient(145deg, #e3ae67 0%, #a8622a 48%, #4a2a13 100%)",
+  dark: "linear-gradient(145deg, #b4763a 0%, #5e3418 46%, #1d0f09 100%)",
 };

@@ -37,6 +37,10 @@ Route::prefix('auth')->group(function () {
  */
 Route::get('/categories', [CategoryController::class, 'index']);
 
+// Antes do apiResource: /products/facets casaria com /products/{product}
+// e viraria uma busca por slug "facets", que não existe.
+Route::get('/products/facets', [ProductController::class, 'facets']);
+
 Route::apiResource('products', ProductController::class)->only(['index', 'show']);
 
 Route::apiResource('products', ProductController::class)

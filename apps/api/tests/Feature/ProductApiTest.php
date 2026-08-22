@@ -117,4 +117,164 @@ class ProductApiTest extends TestCase
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }
+
+    /* ------------------------------------------------ filtros da loja */
+
+    public function test_filters_products_by_several_roasts_at_once(): void
+    {
+        Product::factory()->create(['roast' => 'light', 'name' => 'Clara']);
+        Product::factory()->create(['roast' => 'medium', 'name' => 'Média']);
+        Product::factory()->create(['roast' => 'dark', 'name' => 'Escura']);
+
+        $this->getJson('/api/products?roast[]=light&roast[]=dark')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonMissing(['name' => 'Média']);
+    }
+
+    public function test_a_filter_value_containing_a_comma_is_not_split(): void
+    {
+        // Origem é texto livre e vem com vírgula dentro. Se a vírgula fosse
+        // separador, "Franca, SP" viraria "Franca" + "SP" e não acharia nada.
+        Product::factory()->create(['origin' => 'Franca, SP', 'name' => 'Mogiana']);
+        Product::factory()->create(['origin' => 'Piatã, BA']);
+
+        $this->getJson('/api/products?'.http_build_query(['origin' => 'Franca, SP']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Mogiana');
+    }
+
+    public function test_filters_products_by_process_and_origin(): void
+    {
+        Product::factory()->create([
+            'process' => 'honey',
+            'origin' => 'Franca, SP',
+            'name' => 'Mogiana',
+        ]);
+        Product::factory()->create(['process' => 'natural', 'origin' => 'Franca, SP']);
+        Product::factory()->create(['process' => 'honey', 'origin' => 'Piatã, BA']);
+
+        $query = http_build_query(['process' => 'honey', 'origin' => 'Franca, SP']);
+
+        $this->getJson('/api/products?'.$query)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Mogiana');
+    }
+
+    public function test_grupos_de_filtro_se_somam_em_vez_de_se_substituir(): void
+    {
+        $especial = Category::factory()->create(['slug' => 'especial']);
+        $espresso = Category::factory()->create(['slug' => 'espresso']);
+
+        Product::factory()->create([
+            'category_id' => $especial->id,
+            'roast' => 'light',
+            'name' => 'Especial clara',
+        ]);
+        Product::factory()->create(['category_id' => $especial->id, 'roast' => 'dark']);
+        Product::factory()->create(['category_id' => $espresso->id, 'roast' => 'light']);
+
+        // Categoria E torra ao mesmo tempo: só o produto que atende aos dois.
+        $this->getJson('/api/products?category=especial&roast=light')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Especial clara');
+    }
+
+    public function test_in_stock_hides_sold_out_products(): void
+    {
+        Product::factory()->create(['stock' => 0, 'name' => 'Esgotado']);
+        Product::factory()->create(['stock' => 4, 'name' => 'Disponível']);
+
+        $this->getJson('/api/products?in_stock=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Disponível');
+    }
+
+    public function test_sorts_products_by_price(): void
+    {
+        Product::factory()->create(['price_cents' => 6190, 'name' => 'Caro']);
+        Product::factory()->create(['price_cents' => 2490, 'name' => 'Barato']);
+        Product::factory()->create(['price_cents' => 4290, 'name' => 'Meio']);
+
+        $this->getJson('/api/products?sort=price_asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Barato')
+            ->assertJsonPath('data.2.name', 'Caro');
+
+        $this->getJson('/api/products?sort=price_desc')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Caro');
+    }
+
+    public function test_sorts_products_by_name(): void
+    {
+        Product::factory()->create(['name' => 'Zurique']);
+        Product::factory()->create(['name' => 'Alfenas']);
+
+        $this->getJson('/api/products?sort=name')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Alfenas');
+    }
+
+    public function test_the_default_order_puts_featured_products_first(): void
+    {
+        Product::factory()->create(['featured' => false, 'name' => 'Comum']);
+        Product::factory()->create(['featured' => true, 'name' => 'Destaque']);
+        Product::factory()->create(['featured' => false, 'name' => 'Outro comum']);
+
+        $this->getJson('/api/products')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Destaque');
+    }
+
+    public function test_sort_recent_ignores_the_featured_flag(): void
+    {
+        Product::factory()->create(['featured' => true, 'name' => 'Destaque antigo']);
+        $newest = Product::factory()->create(['featured' => false, 'name' => 'Comum novo']);
+
+        $this->getJson('/api/products?sort=recent')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', $newest->name);
+    }
+
+    public function test_an_unknown_sort_falls_back_to_the_default_order(): void
+    {
+        Product::factory()->create(['featured' => false, 'name' => 'Comum']);
+        Product::factory()->create(['featured' => true, 'name' => 'Destaque']);
+
+        $this->getJson('/api/products?sort=capivara')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Destaque');
+    }
+
+    public function test_facets_list_the_available_values_with_counts(): void
+    {
+        Product::factory()->create(['roast' => 'light', 'process' => 'lavado', 'price_cents' => 2490]);
+        Product::factory()->create(['roast' => 'light', 'process' => 'natural', 'price_cents' => 4290]);
+        Product::factory()->create(['roast' => 'dark', 'process' => 'natural', 'price_cents' => 6190]);
+
+        $this->getJson('/api/products/facets')
+            ->assertOk()
+            ->assertJsonPath('data.total', 3)
+            ->assertJsonPath('data.price.min', 24.9)
+            ->assertJsonPath('data.price.max', 61.9)
+            ->assertJsonPath('data.roasts.0.value', 'dark')
+            ->assertJsonPath('data.roasts.0.count', 1)
+            ->assertJsonPath('data.roasts.1.value', 'light')
+            ->assertJsonPath('data.roasts.1.count', 2);
+    }
+
+    public function test_facets_route_is_not_read_as_a_product_slug(): void
+    {
+        // /products/facets casaria com /products/{product} se a ordem das
+        // rotas estivesse errada, e devolveria 404.
+        Product::factory()->create();
+
+        $this->getJson('/api/products/facets')->assertOk();
+    }
 }

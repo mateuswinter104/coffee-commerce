@@ -65,12 +65,34 @@ describe("catálogo", () => {
     expect(headers.Authorization).toBeUndefined();
   });
 
-  it("escapa a categoria na query string", async () => {
+  it("escapa os filtros na query string", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: [], meta: {} }));
 
-    await getProducts("café especial");
+    await getProducts({ category: ["café especial"] });
 
-    expect(lastCall().url).toBe(`${API_URL}/products?category=caf%C3%A9%20especial`);
+    // O Laravel só lê vários valores em chave[]; o encode do colchete e do
+    // acento é do URLSearchParams.
+    expect(lastCall().url).toBe(`${API_URL}/products?category%5B%5D=caf%C3%A9+especial`);
+  });
+
+  it("manda cada valor de um filtro múltiplo separado", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: [], meta: {} }));
+
+    await getProducts({ roast: ["light", "dark"], inStock: true });
+
+    expect(lastCall().url).toBe(
+      `${API_URL}/products?roast%5B%5D=light&roast%5B%5D=dark&in_stock=1`,
+    );
+  });
+
+  it("omite o que já é padrão do servidor", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: [], meta: {} }));
+
+    // "featured" é a ordenação padrão e 1 é a primeira página: mandar as duas
+    // só sujaria a URL.
+    await getProducts({ sort: "featured", page: 1 });
+
+    expect(lastCall().url).toBe(`${API_URL}/products`);
   });
 
   it("desembrulha o data de categorias e de produto", async () => {

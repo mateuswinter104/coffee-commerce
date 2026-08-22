@@ -1,95 +1,62 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
-import { ProductCard } from "@/components/ProductCard";
+import { Collections } from "@/components/home/Collections";
+import { CtaBand } from "@/components/home/CtaBand";
+import { Faq } from "@/components/home/Faq";
+import { FeaturedShelf } from "@/components/home/FeaturedShelf";
+import { Hero } from "@/components/home/Hero";
+import { OriginMarquee } from "@/components/home/OriginMarquee";
+import { Origins } from "@/components/home/Origins";
+import { Ritual } from "@/components/home/Ritual";
 import { getCategories, getProducts } from "@/lib/api";
+import type { Category, Product } from "@/lib/types";
+import { container } from "@/lib/ui";
 
-type HomeProps = {
-  searchParams: Promise<{ category?: string }>;
-};
-
-export default async function Home({ searchParams }: HomeProps) {
-  const { category } = await searchParams;
-
-  let products;
-  let categories;
+export default async function Home() {
+  let products: Product[] = [];
+  let categories: Category[] = [];
   let error: string | null = null;
 
   try {
-    [products, categories] = await Promise.all([
-      getProducts(category),
-      getCategories(),
-    ]);
+    // A landing mostra recortes do catálogo — destaques, coleções, origens.
+    // Filtrar e paginar é assunto da /catalogo.
+    const [page, categoryList] = await Promise.all([getProducts(), getCategories()]);
+
+    products = page.data;
+    categories = categoryList;
   } catch {
     error =
       "Não consegui falar com a API. Suba o Laravel em http://localhost:8000 e rode php artisan db:seed.";
   }
 
+  const featured = products.filter((product) => product.featured).slice(0, 3);
+  const origins = [...new Set(products.map((product) => product.origin).filter(Boolean))];
+
   return (
-    <div>
-      <section className="mb-10 max-w-2xl">
-        <p className="text-sm uppercase tracking-[0.2em] text-subtle">
-          Torra fresca · origem brasileira
-        </p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight text-accent sm:text-5xl">
-          Cafés especiais para o dia a dia.
-        </h1>
-        <p className="mt-4 text-lg text-muted">
-          O catálogo vem da API Laravel. Filtre por categoria e abra um produto
-          para ver o JSON virar página.
-        </p>
-      </section>
+    <>
+      <Hero spotlight={featured[0] ?? products[0]} originCount={origins.length} />
 
       {error ? (
-        <div className="rounded-2xl border border-notice-foreground/25 bg-notice p-6 text-notice-foreground">
-          {error}
+        <div className={container}>
+          <div className="rounded-3xl border border-notice-foreground/25 bg-notice p-6 text-notice-foreground">
+            <p className="font-serif text-lg">A API não respondeu.</p>
+            <p className="mt-2 text-sm leading-6 opacity-90">{error}</p>
+          </div>
         </div>
-      ) : (
-        <>
-          <div className="mb-8 flex flex-wrap gap-2">
-            <FilterChip href="/" active={!category}>
-              Todos
-            </FilterChip>
-            {categories?.map((item) => (
-              <FilterChip
-                key={item.slug}
-                href={`/?category=${item.slug}`}
-                active={category === item.slug}
-              >
-                {item.name}
-              </FilterChip>
-            ))}
-          </div>
+      ) : null}
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {products?.data.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+      <OriginMarquee
+        items={
+          origins.length > 0
+            ? (origins as string[])
+            : ["Torra sob demanda", "Microlotes", "Origem rastreada"]
+        }
+      />
 
-function FilterChip({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`rounded-full px-4 py-2 text-sm transition ${
-        active
-          ? "bg-accent text-accent-foreground"
-          : "bg-surface text-muted ring-1 ring-border hover:bg-surface-muted"
-      }`}
-    >
-      {children}
-    </Link>
+      <FeaturedShelf products={featured} />
+      <Collections categories={categories} products={products} />
+      <Ritual />
+      <Origins products={products} />
+      <Faq />
+      <CtaBand />
+    </>
   );
 }

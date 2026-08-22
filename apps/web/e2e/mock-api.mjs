@@ -49,6 +49,47 @@ async function readJson(request) {
   }
 }
 
+/**
+ * Lê um filtro que aceita um valor (`?roast=light`) ou vários
+ * (`?roast[]=light&roast[]=dark`), como o ProductController faz.
+ */
+function listOf(url, key) {
+  return [...url.searchParams.getAll(key), ...url.searchParams.getAll(`${key}[]`)]
+    .map((value) => value.trim())
+    .filter((value) => value !== "");
+}
+
+/** Mesma ordenação do Laravel; sem created_at aqui, o id faz o papel dela. */
+function comparatorFor(sort) {
+  switch (sort) {
+    case "price_asc":
+      return (a, b) => a.price_cents - b.price_cents || b.id - a.id;
+    case "price_desc":
+      return (a, b) => b.price_cents - a.price_cents || b.id - a.id;
+    case "name":
+      return (a, b) => a.name.localeCompare(b.name, "pt-BR") || b.id - a.id;
+    case "recent":
+      return (a, b) => b.id - a.id;
+    default:
+      return (a, b) => Number(b.featured) - Number(a.featured) || b.id - a.id;
+  }
+}
+
+/** Valores distintos de uma coluna com quantos produtos cada um tem. */
+function countBy(key) {
+  const tally = new Map();
+
+  for (const product of products) {
+    const value = product[key];
+    if (!value) continue;
+    tally.set(value, (tally.get(value) ?? 0) + 1);
+  }
+
+  return [...tally.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => a.value.localeCompare(b.value, "pt-BR"));
+}
+
 /** Erro de validação no formato do Laravel. */
 function validationError(response, errors, message = "Os dados informados são inválidos.") {
   return json(response, 422, { message, errors });
@@ -67,17 +108,47 @@ const server = createServer(async (request, response) => {
     return json(response, 200, { data: categories });
   }
 
+  // Antes da rota por slug, igual ao Laravel: /products/facets casaria com
+  // /products/{product} e viraria uma busca por um café chamado "facets".
+  if (path === "/api/products/facets" && method === "GET") {
+    const prices = products.map((product) => product.price_cents);
+
+    return json(response, 200, {
+      data: {
+        roasts: countBy("roast"),
+        processes: countBy("process"),
+        origins: countBy("origin"),
+        price: { min: Math.min(...prices) / 100, max: Math.max(...prices) / 100 },
+        total: products.length,
+      },
+    });
+  }
+
   if (path === "/api/products" && method === "GET") {
-    const category = url.searchParams.get("category");
+    const category = listOf(url, "category");
 
     // Categoria reservada: simula a API caindo, sem estado global no mock.
-    if (category === FAILING_CATEGORY) {
+    if (category.includes(FAILING_CATEGORY)) {
       return json(response, 500, { message: "Erro interno." });
     }
 
-    const data = category
-      ? products.filter((product) => product.category?.slug === category)
-      : products;
+    let data = products;
+
+    if (category.length > 0) {
+      data = data.filter((product) => category.includes(product.category?.slug));
+    }
+    for (const key of ["roast", "process", "origin"]) {
+      const wanted = listOf(url, key);
+      if (wanted.length > 0) data = data.filter((product) => wanted.includes(product[key]));
+    }
+    if (url.searchParams.get("in_stock") === "1") {
+      data = data.filter((product) => product.stock > 0);
+    }
+    if (url.searchParams.get("featured") === "1") {
+      data = data.filter((product) => product.featured);
+    }
+
+    data = [...data].sort(comparatorFor(url.searchParams.get("sort")));
 
     return json(response, 200, {
       data,

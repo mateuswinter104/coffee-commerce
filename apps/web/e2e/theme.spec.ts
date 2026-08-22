@@ -113,11 +113,12 @@ test.describe("persistência", () => {
     await toggle(page).click();
     await expect.poll(() => themeOf(page)).toBe("dark");
 
-    await page.getByRole("link", { name: /Bourbon Amarelo/ }).click();
+    await page.getByRole("link", { name: /Bourbon Amarelo/ }).first().click();
     await expect(page.getByRole("heading", { name: "Bourbon Amarelo" })).toBeVisible();
     expect(await themeOf(page)).toBe("dark");
 
-    await page.getByRole("link", { name: "← Voltar ao catálogo" }).click();
+    // A seta virou ícone SVG, então já não faz parte do nome acessível.
+    await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await themeOf(page)).toBe("dark");
   });

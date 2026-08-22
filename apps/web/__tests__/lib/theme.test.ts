@@ -150,6 +150,8 @@ describe("themeInitScript", () => {
 
 describe("DEFAULT_THEME", () => {
   it("é o tema que o servidor renderiza antes do script rodar", () => {
-    expect(DEFAULT_THEME).toBe("light");
+    // Escuro: é para ele que o visual foi desenhado, e é o que aparece
+    // quando o script inline não roda.
+    expect(DEFAULT_THEME).toBe("dark");
   });
 });
