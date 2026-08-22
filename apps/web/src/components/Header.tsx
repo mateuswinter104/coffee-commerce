@@ -10,7 +10,10 @@ import { container } from "@/lib/ui";
 // Server Component assíncrono: lê o cookie e já entrega o header no estado
 // certo no primeiro HTML. Sem piscar "deslogado" antes de hidratar.
 export async function Header() {
-  const [user, categories] = await Promise.all([getCurrentUser(), safeCategories()]);
+  const [user, categories] = await Promise.all([
+    getCurrentUser(),
+    safeCategories(),
+  ]);
 
   return (
     <header className="sticky top-0 z-40 pt-3 sm:pt-5">
@@ -29,7 +32,7 @@ export async function Header() {
               }}
             />
             <span className="font-serif text-base tracking-[-0.02em] text-foreground sm:text-lg">
-              Café Commerce
+              Grão & Co.
             </span>
           </Link>
 

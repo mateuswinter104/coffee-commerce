@@ -19,8 +19,8 @@ const sans = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: {
-    default: "Café Commerce — microlotes torrados sob demanda",
-    template: "%s · Café Commerce",
+    default: "Grão & Co. — microlotes torrados sob demanda",
+    template: "%s · Grão & Co.",
   },
   description:
     "Microlotes brasileiros torrados sob demanda. Catálogo servido por uma API Laravel, vitrine em Next.js.",

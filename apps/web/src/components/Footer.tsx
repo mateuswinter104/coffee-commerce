@@ -36,7 +36,10 @@ export function Footer() {
       <div
         aria-hidden
         className="pointer-events-none absolute -bottom-52 left-1/2 size-[40rem] -translate-x-1/2 rounded-full blur-3xl"
-        style={{ background: "radial-gradient(circle, var(--glow-warm), transparent 68%)" }}
+        style={{
+          background:
+            "radial-gradient(circle, var(--glow-warm), transparent 68%)",
+        }}
       />
 
       <div className={`${container} relative py-16`}>
@@ -51,7 +54,9 @@ export function Footer() {
                     "conic-gradient(from 210deg, var(--orb-deep), var(--orb-mid), var(--orb-light), var(--orb-gold), var(--orb-deep))",
                 }}
               />
-              <span className="font-serif text-lg text-foreground">Café Commerce</span>
+              <span className="font-serif text-lg text-foreground">
+                Grão & Co.
+              </span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
               Microlotes brasileiros torrados sob demanda. Catálogo servido por
@@ -81,7 +86,7 @@ export function Footer() {
         <div className="hairline my-10" />
 
         <div className="flex flex-col gap-3 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Café Commerce · projeto de estudo</p>
+          <p>© {new Date().getFullYear()} Grão & Co. · projeto de estudo</p>
           <a
             href="http://localhost:8000/api/products"
             className="transition hover:text-accent"

@@ -17,7 +17,12 @@ type AuthShellProps = {
 };
 
 /** Moldura das telas de entrar e criar conta: discurso à esquerda, formulário à direita. */
-export function AuthShell({ label, title, subtitle, children }: AuthShellProps) {
+export function AuthShell({
+  label,
+  title,
+  subtitle,
+  children,
+}: AuthShellProps) {
   return (
     <div className={`${container} py-14 sm:py-20`}>
       <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
@@ -26,8 +31,11 @@ export function AuthShell({ label, title, subtitle, children }: AuthShellProps) 
           <CremaOrb className="pointer-events-none absolute -left-16 -top-24 w-[34rem] opacity-40" />
 
           <div className="relative">
-            <Link href="/" className={`${eyebrow} transition hover:text-accent`}>
-              Café Commerce
+            <Link
+              href="/"
+              className={`${eyebrow} transition hover:text-accent`}
+            >
+              Grão & Co.
             </Link>
             <h2 className={`${heading} mt-6 text-5xl leading-[1.02]`}>
               O café bom
@@ -52,7 +60,9 @@ export function AuthShell({ label, title, subtitle, children }: AuthShellProps) 
         <div className="mx-auto w-full max-w-md">
           <div className="glass rounded-3xl p-7 shadow-float sm:p-9">
             <p className={eyebrow}>{label}</p>
-            <h1 className={`${heading} mt-4 text-3xl leading-tight`}>{title}</h1>
+            <h1 className={`${heading} mt-4 text-3xl leading-tight`}>
+              {title}
+            </h1>
             <p className="mt-3 text-sm leading-6 text-muted">{subtitle}</p>
 
             <div className="mt-8">{children}</div>
