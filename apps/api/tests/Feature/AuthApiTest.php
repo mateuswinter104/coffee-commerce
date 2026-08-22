@@ -156,6 +156,48 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('errors.email.0', 'Credenciais inválidas.');
     }
 
+    public function test_login_throttles_after_too_many_attempts(): void
+    {
+        User::factory()->create(['email' => 'alvo@coffee.test']);
+
+        // 6 tentativas passam pela validação e falham nas credenciais...
+        for ($i = 0; $i < 6; $i++) {
+            $this->postJson('/api/auth/login', [
+                'email' => 'alvo@coffee.test',
+                'password' => 'chute-errado',
+            ])->assertUnprocessable();
+        }
+
+        // ...a 7ª é barrada pelo rate limiter.
+        $this->postJson('/api/auth/login', [
+            'email' => 'alvo@coffee.test',
+            'password' => 'chute-errado',
+        ])->assertStatus(429);
+    }
+
+    public function test_throttling_one_account_does_not_lock_the_others(): void
+    {
+        User::factory()->create(['email' => 'alvo@coffee.test']);
+        User::factory()->create([
+            'email' => 'inocente@coffee.test',
+            'password' => 'senha-secreta-123',
+        ]);
+
+        for ($i = 0; $i < 7; $i++) {
+            $this->postJson('/api/auth/login', [
+                'email' => 'alvo@coffee.test',
+                'password' => 'chute-errado',
+            ]);
+        }
+
+        // Como o limiter conta por e-mail, quem não errou nada continua entrando.
+        // Se contasse por IP, este login viria 429 — a loja inteira travada.
+        $this->postJson('/api/auth/login', [
+            'email' => 'inocente@coffee.test',
+            'password' => 'senha-secreta-123',
+        ])->assertOk();
+    }
+
     public function test_me_requires_a_token(): void
     {
         $this->getJson('/api/auth/me')->assertUnauthorized();

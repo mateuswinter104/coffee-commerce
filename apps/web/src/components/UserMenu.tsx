@@ -5,25 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LuUser, LuLogOut, LuLoaderCircle } from "react-icons/lu";
 import type { User } from "@/lib/types";
-import { buttonInk } from "@/lib/ui";
+
+const iconButton =
+  "inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:bg-surface-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function UserMenu({ user }: { user: User | null }) {
-  // Visitante vê o par entrar/criar conta, como na navbar de referência.
-  // Abaixo de lg os dois somem: não cabem na pílula junto do hambúrguer,
-  // e a gaveta do menu já oferece as mesmas duas ações.
+  // Visitante: o ícone é só um atalho para a tela de login.
   if (!user) {
     return (
-      <div className="hidden items-center gap-1 lg:flex">
-        <Link
-          href="/login"
-          className="rounded-full px-4 py-2 text-sm text-muted transition hover:text-foreground"
-        >
-          Entrar
-        </Link>
-        <Link href="/registrar" className={`${buttonInk} px-5 py-2.5`}>
-          Criar conta
-        </Link>
-      </div>
+      <Link href="/login" aria-label="Entrar na conta" title="Entrar" className={iconButton}>
+        <LuUser className="size-4" aria-hidden="true" />
+      </Link>
     );
   }
 
@@ -65,8 +57,9 @@ function LoggedInMenu({ user }: { user: User }) {
     await fetch("/api/auth/logout", { method: "POST" });
 
     setOpen(false);
-    // Mesma ordem do login: push() e só então refresh(), senão o Header
-    // continua exibindo a conta mesmo depois de o cookie ter sido apagado.
+    // refresh() manda os Server Components renderizarem de novo já sem o cookie,
+    // por isso o header volta sozinho para o estado de visitante. Precisa vir
+    // depois do push: refresh() só limpa o cache da rota atual.
     router.push("/");
     router.refresh();
     setLeaving(false);
@@ -82,45 +75,35 @@ function LoggedInMenu({ user }: { user: User }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Conta de ${user.name}`}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm text-muted backdrop-blur transition hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm text-muted transition hover:bg-surface-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span
-          aria-hidden
-          className="inline-flex size-7 items-center justify-center rounded-full text-[11px] font-semibold uppercase text-accent-foreground"
-          style={{
-            background:
-              "conic-gradient(from 210deg, var(--orb-mid), var(--orb-gold), var(--orb-light), var(--orb-mid))",
-          }}
-        >
-          {firstName.slice(0, 1)}
+        <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <LuUser className="size-3.5" aria-hidden="true" />
         </span>
-        <span className="hidden max-w-24 truncate sm:inline">{firstName}</span>
+        <span className="max-w-24 truncate">{firstName}</span>
       </button>
 
       {open ? (
         <div
           role="menu"
-          className="glass-dense absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl p-1.5 shadow-float"
+          className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-border bg-surface shadow-lg"
         >
-          <div className="px-3 py-2.5">
+          <div className="border-b border-border px-4 py-3">
             <p className="truncate text-sm text-foreground">{user.name}</p>
             <p className="truncate text-xs text-subtle">{user.email}</p>
             {user.role === "admin" ? (
-              <span className="mt-2 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-accent">
+              <span className="mt-2 inline-block rounded-full bg-accent px-2 py-0.5 text-[11px] uppercase tracking-wider text-accent-foreground">
                 admin
               </span>
             ) : null}
           </div>
 
-          <div className="hairline my-1" />
-
           <Link
             href="/conta"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-muted transition hover:bg-surface-strong hover:text-foreground"
+            className="block px-4 py-2.5 text-sm text-muted transition hover:bg-surface-muted hover:text-accent"
           >
-            <LuUser className="size-4" aria-hidden="true" />
             Minha conta
           </Link>
 
@@ -129,7 +112,7 @@ function LoggedInMenu({ user }: { user: User }) {
             role="menuitem"
             onClick={handleLogout}
             disabled={leaving}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-muted transition hover:bg-surface-strong hover:text-foreground disabled:opacity-60"
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-muted transition hover:bg-surface-muted hover:text-accent disabled:opacity-60"
           >
             {leaving ? (
               <LuLoaderCircle className="size-4 animate-spin" aria-hidden="true" />

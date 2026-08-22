@@ -5,6 +5,8 @@
   "scripts": {
     "dev:api": "cd apps/api && php artisan serve --host=127.0.0.1 --port=8000 --ansi",
     "dev:web": "npm run dev --prefix apps/web",
-    "test:api": "cd apps/api && php artisan test --ansi"
+    "test:api": "cd apps/api && php artisan test --ansi",
+    "test:web": "npm run test --prefix apps/web",
+    "test:e2e:web": "npm run test:e2e --prefix apps/web"
   }
 }

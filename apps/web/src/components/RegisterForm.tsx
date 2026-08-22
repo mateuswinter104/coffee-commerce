@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LuLoaderCircle } from "react-icons/lu";
 import { AuthField } from "@/components/AuthField";
-import { buttonInk } from "@/lib/ui";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -44,10 +43,9 @@ export function RegisterForm() {
     }
 
     // O Laravel já devolveu um token no cadastro, então a pessoa entra direto.
-    // A ordem importa: push() primeiro, refresh() depois. Ao contrário,
-    // o refresh revalida a rota atual e o push seguinte ainda serve o
-    // destino guardado no cache do router — o Header voltava com o
-    // estado antigo até a página ser recarregada na mão.
+    // Ordem importa: refresh() limpa o cache de rota ATUAL, então precisa vir
+    // depois do push — senão o destino continua vindo do prefetch feito antes
+    // do login e o Header aparece como visitante.
     router.push("/");
     router.refresh();
   }
@@ -55,7 +53,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {message ? (
-        <div className="rounded-2xl border border-notice-foreground/25 bg-notice px-4 py-3 text-sm text-notice-foreground">
+        <div className="rounded-xl border border-notice-foreground/25 bg-notice px-4 py-3 text-sm text-notice-foreground">
           {message}
         </div>
       ) : null}
@@ -103,7 +101,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={pending}
-        className={`${buttonInk} w-full`}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-accent-foreground transition hover:opacity-90 disabled:opacity-60"
       >
         {pending ? <LuLoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
         Criar conta
@@ -111,7 +109,7 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/login" className="text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent">
+        <Link href="/login" className="text-accent underline underline-offset-4">
           Entrar
         </Link>
       </p>
