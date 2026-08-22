@@ -13,11 +13,15 @@ beforeEach(() => {
 });
 
 describe("visitante", () => {
-  it("mostra um atalho para a tela de login", () => {
+  it("oferece entrar e criar conta", () => {
     renderWithProviders(<UserMenu user={null} />);
 
-    const link = screen.getByRole("link", { name: "Entrar na conta" });
-    expect(link).toHaveAttribute("href", "/login");
+    // O ícone solto virou o par entrar/criar conta da navbar.
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Criar conta" })).toHaveAttribute(
+      "href",
+      "/registrar",
+    );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
