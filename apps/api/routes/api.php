@@ -19,9 +19,9 @@ Route::get('/health', fn () => [
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 
-    // throttle:6,1 = no máximo 6 tentativas por minuto, por IP.
-    // Freia ataque de força bruta em cima de senhas.
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+    // Limite de tentativas contra força bruta. O limiter "login" está
+    // definido no AppServiceProvider e conta por e-mail, não por IP.
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
