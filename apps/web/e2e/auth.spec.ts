@@ -11,10 +11,13 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test.describe("visitante", () => {
-  test("vê o atalho de login no header", async ({ page }) => {
+  test("vê o par entrar/criar conta no header", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("link", { name: "Entrar na conta" })).toBeVisible();
+    const navbar = page.getByRole("banner");
+
+    await expect(navbar.getByRole("link", { name: "Entrar" })).toBeVisible();
+    await expect(navbar.getByRole("link", { name: "Criar conta" })).toBeVisible();
   });
 
   test("é mandado para o login ao tentar abrir a conta", async ({ page }) => {
@@ -68,7 +71,9 @@ test.describe("login", () => {
     await page.getByRole("button", { name: /Conta de/ }).click();
     await page.getByRole("menuitem", { name: "Sair" }).click();
 
-    await expect(page.getByRole("link", { name: "Entrar na conta" })).toBeVisible();
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Criar conta" }),
+    ).toBeVisible();
 
     // Sem cookie, a área logada volta a ser proibida.
     await page.goto("/conta");
