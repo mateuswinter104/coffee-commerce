@@ -17,7 +17,10 @@ export function CategoryTabs({
   const none = params.category.length === 0;
 
   return (
-    <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav
+      aria-label="Categorias"
+      className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       <Tab href={SHOP_PATH} active={none}>
         Tudo
       </Tab>
@@ -30,7 +33,7 @@ export function CategoryTabs({
           {category.name}
         </Tab>
       ))}
-    </div>
+    </nav>
   );
 }
 

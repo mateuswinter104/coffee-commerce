@@ -113,7 +113,6 @@ test.describe("persistência", () => {
     await toggle(page).click();
     await expect.poll(() => themeOf(page)).toBe("dark");
 
-    // Destaques e catálogo mostram o mesmo café; qualquer um dos dois serve.
     await page.getByRole("link", { name: /Bourbon Amarelo/ }).first().click();
     await expect(page.getByRole("heading", { name: "Bourbon Amarelo" })).toBeVisible();
     expect(await themeOf(page)).toBe("dark");

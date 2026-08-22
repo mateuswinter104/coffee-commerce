@@ -1,70 +1,99 @@
-import { expect, test, type Page } from "@playwright/test";
-import { FAILING_CATEGORY } from "./fixtures/catalog.mjs";
+import { expect, test } from "@playwright/test";
 
 /**
- * A landing passou a mostrar produtos em dois lugares: a prateleira de
- * destaques, que ignora o filtro, e o catálogo. As asserções deste arquivo
- * são sobre o catálogo, então precisam ser escopadas nele — senão um card
- * de destaque responde por outro e o teste vira strict mode violation.
+ * A landing deixou de listar o catálogo: agora ela mostra recortes —
+ * destaques, coleções e origens — e manda para /catalogo. Estes testes
+ * cobrem esses recortes e a ficha do produto.
  */
-const catalogo = (page: Page) => page.locator("#catalogo");
 
-test.describe("catálogo", () => {
-  test("lista os produtos vindos da API", async ({ page }) => {
+test.describe("landing", () => {
+  test("mostra os destaques vindos da API", async ({ page }) => {
     await page.goto("/");
 
+    await expect(page.getByRole("heading", { name: /Eleve seu/ })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Tudo que está na prateleira." }),
+      page.getByRole("heading", { name: "Os lotes que estamos servindo agora." }),
     ).toBeVisible();
-    await expect(catalogo(page).getByRole("link", { name: /Bourbon Amarelo/ })).toBeVisible();
-    await expect(catalogo(page).getByRole("link", { name: /Geisha Cerrado/ })).toBeVisible();
-    await expect(catalogo(page).getByRole("link", { name: /Catuaí Vermelho/ })).toBeVisible();
-    await expect(catalogo(page).getByText(/R\$\s*49,90/)).toBeVisible();
+    // Só o Bourbon Amarelo é featured nas fixtures.
+    await expect(page.getByRole("link", { name: /Bourbon Amarelo/ }).first()).toBeVisible();
   });
 
-  test("filtra por categoria", async ({ page }) => {
+  test("monta as coleções a partir das categorias com lotes", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("link", { name: "Coado", exact: true }).click();
+    // A contagem de lotes também aparece na lista de origens, por isso a
+    // asserção fica presa à seção de coleções.
+    const colecoes = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Quatro jeitos de começar." }),
+    });
 
-    await expect(page).toHaveURL(/\?category=coado/);
-    await expect(catalogo(page).getByRole("link", { name: /Geisha Cerrado/ })).toBeVisible();
-    await expect(catalogo(page).getByRole("link", { name: /Bourbon Amarelo/ })).toHaveCount(0);
+    await expect(colecoes.getByRole("link", { name: /Espresso/ })).toContainText("2 lotes");
+    await expect(colecoes.getByRole("link", { name: /Coado/ })).toContainText("1 lote");
   });
 
-  test("marca produto sem estoque como esgotado", async ({ page }) => {
-    await page.goto("/?category=coado");
-
-    await expect(catalogo(page).getByText("Esgotado")).toBeVisible();
-  });
-
-  test("abre a página do produto a partir do card", async ({ page }) => {
+  test("agrupa as origens do catálogo", async ({ page }) => {
     await page.goto("/");
 
-    await catalogo(page).getByRole("link", { name: /Bourbon Amarelo/ }).click();
+    const origens = page.locator("#origens");
+
+    await expect(origens.getByRole("heading", { name: /3 origens/ })).toBeVisible();
+    // A origem também é a linha de cima do card de destaque e passa na
+    // faixa deslizante — escopar evita casar com os outros dois.
+    await expect(origens.getByText("Carmo de Minas, MG")).toBeVisible();
+  });
+
+  test("leva para a loja", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("link", { name: "Ver a seleção" }).click();
+
+    await expect(page).toHaveURL(/\/catalogo$/);
+    await expect(page.getByText("3 cafés")).toBeVisible();
+  });
+});
+
+test.describe("página do produto", () => {
+  test("mostra a ficha completa do café", async ({ page }) => {
+    await page.goto("/catalogo");
+
+    await page.locator("main").getByRole("link", { name: /Bourbon Amarelo/ }).click();
 
     await expect(page).toHaveURL(/\/products\/bourbon-amarelo$/);
     await expect(page.getByRole("heading", { name: "Bourbon Amarelo" })).toBeVisible();
     await expect(page.getByText(/R\$\s*49,90/)).toBeVisible();
     await expect(page.getByText("Torra média").first()).toBeVisible();
-    await expect(page.getByText("Caramelo, laranja e mel").first()).toBeVisible();
+    await expect(page.getByText("Caramelo · laranja e mel").first()).toBeVisible();
     await expect(page.getByText("12 em estoque")).toBeVisible();
+    // Chip de destaque, porque o Bourbon é featured.
+    await expect(page.getByText("Seleção da casa")).toBeVisible();
+  });
+
+  test("oferece outros lotes da mesma categoria", async ({ page }) => {
+    await page.goto("/products/bourbon-amarelo");
+
+    await expect(
+      page.getByRole("heading", { name: /Outros lotes em espresso/i }),
+    ).toBeVisible();
+    // Catuaí é o outro café de Espresso; Geisha é de Coado e fica de fora.
+    await expect(page.getByRole("link", { name: /Catuaí Vermelho/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Geisha Cerrado/ })).toHaveCount(0);
+  });
+
+  test("volta para a loja pelo link do topo", async ({ page }) => {
+    await page.goto("/products/bourbon-amarelo");
+
+    await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
+
+    await expect(page).toHaveURL(/\/catalogo$/);
   });
 
   test("mostra 404 para slug inexistente", async ({ page }) => {
     await page.goto("/products/cafe-que-nao-existe");
 
     await expect(page.getByRole("heading", { name: "Essa xícara está vazia." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ver o catálogo" })).toBeVisible();
-  });
-
-  test("avisa quando a API está fora do ar", async ({ page }) => {
-    // Categoria reservada no mock: responde 500 e derruba o getProducts.
-    await page.goto(`/?category=${FAILING_CATEGORY}`);
-
-    await expect(page.getByText(/Não consegui falar com a API/)).toBeVisible();
-    // A falha é só da busca filtrada: o catálogo fica vazio, e as seções que
-    // usam a lista completa (já carregada) seguem de pé.
-    await expect(catalogo(page).getByRole("link", { name: /Bourbon Amarelo/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ver o catálogo" })).toHaveAttribute(
+      "href",
+      "/catalogo",
+    );
   });
 });

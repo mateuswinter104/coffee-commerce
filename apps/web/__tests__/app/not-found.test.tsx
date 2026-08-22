@@ -11,7 +11,7 @@ describe("Página 404", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver o catálogo" })).toHaveAttribute(
       "href",
-      "/#catalogo",
+      "/catalogo",
     );
     expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute(
       "href",
